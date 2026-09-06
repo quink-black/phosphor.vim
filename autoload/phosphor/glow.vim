@@ -13,7 +13,6 @@ var glow_found = false
 # ToggleImages(): every rendered image runs one chafa process, which stalls
 # the preview on image-heavy documents.
 var image_modes: dict<string> = {}
-var images_on = get(g:, 'phosphor_images', false)
 
 export def Available(): bool
   if !glow_checked
@@ -45,13 +44,13 @@ export def ImageMode(): string
   return image_modes[bin]
 enddef
 
-export def ToggleImages(): bool
-  images_on = !images_on
-  return images_on
+export def ImagesOn(): bool
+  return get(g:, 'phosphor_images', false)
 enddef
 
-export def ImagesOn(): bool
-  return images_on
+export def ToggleImages(): bool
+  g:phosphor_images = !ImagesOn()
+  return g:phosphor_images
 enddef
 
 def ImageFlagArgs(): list<string>
@@ -59,7 +58,7 @@ def ImageFlagArgs(): list<string>
   if mode ==# 'none'
     return []
   endif
-  if !images_on || mode ==# 'off'
+  if !ImagesOn() || mode ==# 'off'
     # 'off' has no chafa, so enabling preview would only add a failing chafa
     # run per image; the flag also stops token injection when preview is off.
     return ['--image-preview=false']
