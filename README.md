@@ -4,6 +4,8 @@ Markdown preview for Vim, rendered by [glow](https://github.com/charmbracelet/gl
 in a side window. ANSI colors from glow are drawn with text properties, so the
 preview buffer contains plain text: it wraps, yanks and searches cleanly.
 
+![Markdown preview with image rendering](doc/preview.png)
+
 No Vim plugin dependencies. Neovim is not supported.
 
 ## Requirements
