@@ -11,11 +11,22 @@ runtime plugin/phosphor.vim
 
 var ESC = nr2char(27)
 
+# writefile() to /dev/stderr fails with E482 when stderr is not open as a
+# file (e.g. under CI); fall back to stdout.
+def Report(lines: list<string>)
+  try
+    writefile(lines, '/dev/stderr')
+  catch
+    writefile(lines, '/dev/stdout')
+  endtry
+enddef
+
 execute 'edit t/fixtures/doc.md'
 setfiletype markdown
 var srcbuf = bufnr()
 
 phosphor#Open()
+var open_error = v:shell_error
 
 var win: dict<any> = {}
 for w in getwininfo()
@@ -40,7 +51,7 @@ for lnum in range(1, getbufinfo(pbuf)[0].linecount)
   endfor
 endfor
 assert_true(nprops > 0, 'preview should carry phosphor_* text properties')
-assert_equal(0, v:shell_error, 'glow should exit cleanly')
+assert_equal(0, open_error, 'glow should exit cleanly')
 
 # Shell metacharacters in user-set options must survive quoting: /bin/echo
 # just prints its arguments, so the style value must come out intact and the
@@ -103,7 +114,7 @@ endfor
 assert_true(win1gone, 'first preview closes from its own buffer')
 
 if v:errors->empty()
-  writefile(['PASS glow_e2e'], '/dev/stderr')
+  Report(['PASS glow_e2e'])
 else
-  writefile(['FAIL glow_e2e'] + v:errors, '/dev/stderr')
+  Report(['FAIL glow_e2e'] + v:errors)
 endif

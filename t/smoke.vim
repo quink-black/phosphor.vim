@@ -11,6 +11,16 @@ set t_Co=256
 
 var ESC = "\e"
 
+# writefile() to /dev/stderr fails with E482 when stderr is not open as a
+# file (e.g. under CI); fall back to stdout.
+def Report(lines: list<string>)
+  try
+    writefile(lines, '/dev/stderr')
+  catch
+    writefile(lines, '/dev/stdout')
+  endtry
+enddef
+
 # Strip(): padding escapes collapse, empty pairs vanish, content survives.
 var padded = ESC .. '[38;5;252m ' .. ESC .. '[0m'
     .. ESC .. '[38;5;252m' .. ESC .. '[0mX'
@@ -104,7 +114,7 @@ phosphor#ansi#TypeFor('fxfafafa')
 assert_equal('231', synIDattr(hlID('PhosphorFxfafafa'), 'fg'))
 
 if v:errors->empty()
-  writefile(['PASS smoke'], '/dev/stderr')
+  Report(['PASS smoke'])
 else
-  writefile(['FAIL smoke'] + v:errors, '/dev/stderr')
+  Report(['FAIL smoke'] + v:errors)
 endif
