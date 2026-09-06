@@ -1,0 +1,75 @@
+vim9script
+
+# Unit test for autoload/phosphor/ansi.vim. No subprocess involved.
+# Run from the repo root:
+#   vim -N -u NONE -i NONE --cmd 'set rtp^=$PWD' -S t/smoke.vim \
+#       -c 'if empty(v:errors) | qa! | else | cquit | endif'
+
+test_override('autoload', 1)
+set t_Co=256
+
+var ESC = "\e"
+
+# Strip(): padding escapes collapse, empty pairs vanish, content survives.
+var padded = ESC .. '[38;5;252m ' .. ESC .. '[0m'
+    .. ESC .. '[38;5;252m' .. ESC .. '[0mX'
+assert_equal(' X', phosphor#ansi#Strip(padded))
+
+# ParseLines(): clean text, byte-column runs grouped by style key.
+var raw = [ESC .. '[38;5;252mHello' .. ESC .. '[0m '
+    .. ESC .. '[38;5;203;48;5;236;1mworld' .. ESC .. '[0m']
+var res = phosphor#ansi#ParseLines(raw)
+assert_equal(['Hello world'], res.lines)
+assert_equal(-1, stridx(res.lines[0], ESC))
+assert_equal([[1, 1, 1, 6]], res.runs['f252'])
+assert_equal([[1, 7, 1, 12]], res.runs['f203_b236_b'])
+
+# TypeFor(): highlight group and property type exist and point at each other.
+var t1 = phosphor#ansi#TypeFor('f252')
+assert_true(!prop_type_get(t1)->empty())
+assert_equal('PhosphorF252', prop_type_get(t1).highlight)
+assert_true(hlID('PhosphorF252') > 0)
+assert_equal('252', synIDattr(hlID('PhosphorF252'), 'fg'))
+phosphor#ansi#TypeFor('f203_b236_b')
+assert_equal('203', synIDattr(hlID('PhosphorF203B236B'), 'fg'))
+assert_equal('236', synIDattr(hlID('PhosphorF203B236B'), 'bg'))
+assert_equal('1', synIDattr(hlID('PhosphorF203B236B'), 'bold'))
+
+# Apply the runs to a scratch buffer with prop_add_list().
+enew
+setlocal buftype=nofile
+setline(1, res.lines)
+for k in res.runs->keys()
+  prop_add_list({type: phosphor#ansi#TypeFor(k), bufnr: bufnr('%')},
+      \ res.runs[k])
+endfor
+assert_equal(2, prop_list(1)->len())
+assert_match('^phosphor_', prop_list(1)[0].type)
+bwipe!
+
+# Degrade path: on an 8-color terminal a 256-color fg maps to 0-7.
+set t_Co=8
+var res8 = phosphor#ansi#ParseLines([ESC .. '[38;5;200mbright' .. ESC .. '[0m'])
+phosphor#ansi#TypeFor('f200')
+assert_true(hlID('PhosphorF200') > 0)
+assert_true(str2nr(synIDattr(hlID('PhosphorF200'), 'fg')) < 8)
+set t_Co=256
+
+# Non-SGR escapes (e.g. EL, ED) never reach the preview text.
+var res3 = phosphor#ansi#ParseLines(['a' .. ESC .. '[Kb' .. ESC .. '[2Jc'])
+assert_equal(['abc'], res3.lines)
+
+# 24-bit color: hex key, ctermfg converted to the 256-color cube.
+var res4 = phosphor#ansi#ParseLines(
+    [ESC .. '[38;2;10;200;30mtrue' .. ESC .. '[0m', 'plain'])
+assert_equal(['true', 'plain'], res4.lines)
+assert_equal([[1, 1, 1, 5]], res4.runs['fx0ac81e'])
+phosphor#ansi#TypeFor('fx0ac81e')
+assert_equal('41', synIDattr(hlID('PhosphorFx0ac81e'), 'fg'))
+assert_equal('#0ac81e', synIDattr(hlID('PhosphorFx0ac81e'), 'fg', 'gui'))
+
+if v:errors->empty()
+  writefile(['PASS smoke'], '/dev/stderr')
+else
+  writefile(['FAIL smoke'] + v:errors, '/dev/stderr')
+endif
