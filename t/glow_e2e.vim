@@ -42,6 +42,17 @@ endfor
 assert_true(nprops > 0, 'preview should carry phosphor_* text properties')
 assert_equal(0, v:shell_error, 'glow should exit cleanly')
 
+# Shell metacharacters in user-set options must survive quoting: /bin/echo
+# just prints its arguments, so the style value must come out intact and the
+# shell must not see a syntax error.
+g:phosphor_glow = '/bin/echo'
+g:phosphor_style = "a';b"
+var echoed = phosphor#glow#Render(['x'], 60, '/tmp')
+assert_true(echoed->join(' ') =~ "a';b",
+    \ 'option values survive shell quoting')
+g:phosphor_glow = 'glow'
+g:phosphor_style = 'dark'
+
 # A second markdown buffer gets its own preview: the buffer name carries the
 # source buffer number, so the second :file cannot hit E95 and abort Open()
 # with an orphan window.

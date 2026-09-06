@@ -27,12 +27,15 @@ enddef
 # xterm-256color and CLICOLOR_FORCE keeps glow emitting colors when its
 # stdout is a pipe, as with systemlist().
 # Returns [] and echoes an error when glow fails.
+# The command line is POSIX shell (the cd && env-prefix form); Windows is not
+# a target. Every argument goes through shellescape(), so user-set options
+# cannot break out of the command line.
 export def Render(src: list<string>, width: number, dir: string): list<string>
   var cmd = 'cd ' .. shellescape(dir) .. ' && '
       .. 'TERM=' .. shellescape(get(g:, 'phosphor_term', 'xterm-256color'))
       .. ' CLICOLOR_FORCE=1 '
       .. shellescape(get(g:, 'phosphor_glow', 'glow'))
-      .. ' ' .. Args(width)->join(' ')
+      .. ' ' .. Args(width)->mapnew((_, a) => shellescape(a))->join(' ')
   var out = systemlist(cmd, src)
   if v:shell_error != 0
     echo 'phosphor: glow exited with status ' .. v:shell_error

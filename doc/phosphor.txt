@@ -27,6 +27,8 @@ buffer holds plain text: it wraps, yanks and searches cleanly.
 
 - Vim 9.0 or later, compiled with +textprop
 - `glow` on $PATH (https://github.com/charmbracelet/glow)
+- A POSIX shell: glow is invoked through a `cd ... &&` command line, so
+  Windows is not supported
 
 Neovim is not supported (Vim9 script and text properties).
 
