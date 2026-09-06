@@ -59,6 +59,14 @@ set t_Co=256
 var res3 = phosphor#ansi#ParseLines(['a' .. ESC .. '[Kb' .. ESC .. '[2Jc'])
 assert_equal(['abc'], res3.lines)
 
+# OSC 8 hyperlinks are stripped, the visible payload text is kept.
+var BEL = nr2char(7)
+var res7 = phosphor#ansi#ParseLines(
+    ['a' .. ESC .. ']8;id=1;pic.png' .. BEL .. 'the logo'
+    .. ESC .. ']8;;' .. BEL .. 'b'])
+assert_equal(['athe logob'], res7.lines)
+assert_equal(-1, stridx(res7.lines[0], ESC))
+
 # 24-bit color: hex key, ctermfg converted to the 256-color cube.
 var res4 = phosphor#ansi#ParseLines(
     [ESC .. '[38;2;10;200;30mtrue' .. ESC .. '[0m', 'plain'])

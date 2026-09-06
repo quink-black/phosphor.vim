@@ -9,6 +9,15 @@ vim9script
 
 const SGR_PAT = '\e\[\([0-9;]*\)m'
 const NON_SGR_PAT = '\e\[[0-9;?]*[A-Za-z]'
+# OSC 8 hyperlinks (the fork wraps image alt text in them), terminated by BEL
+# or ST. The visible text between the open and close sequences is kept.
+const OSC_PAT = '\e\]8;.\{-}\%(\%x07\|\e\\\)'
+
+def StripNonSgr(text: string): string
+  return text
+    ->substitute(NON_SGR_PAT, '', 'g')
+    ->substitute(OSC_PAT, '', 'g')
+enddef
 
 # Basic 16-color palette, xterm values.
 const BASIC_RGB = [
@@ -176,7 +185,7 @@ export def ParseLines(raw: list<string>): dict<any>
       if m[1] < 0
         break
       endif
-      var seg = strpart(srcline, prev, m[1] - prev)->substitute(NON_SGR_PAT, '', 'g')
+      var seg = StripNonSgr(strpart(srcline, prev, m[1] - prev))
       clean ..= seg
       if seg != '' && !IsPlain(style)
         AddRun(runs, style, [lnum, col, lnum, col + strlen(seg)])
@@ -185,7 +194,7 @@ export def ParseLines(raw: list<string>): dict<any>
       prev = m[2]
       ApplyParams(style, strpart(srcline, m[1] + 2, m[2] - m[1] - 3))
     endwhile
-    var tail = strpart(srcline, prev)->substitute(NON_SGR_PAT, '', 'g')
+    var tail = StripNonSgr(strpart(srcline, prev))
     clean ..= tail
     if tail != '' && !IsPlain(style)
       AddRun(runs, style, [lnum, col, lnum, col + strlen(tail)])
