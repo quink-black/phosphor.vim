@@ -132,6 +132,11 @@ def StyleKey(style: dict<any>): string
     key ..= '_' .. bgfrag
   endif
   for a in sort(copy(style.attrs))
+    if key == ''
+      # Attribute-only style with default colors still needs a color
+      # segment so the key and group name stay well-formed.
+      key = 'fd'
+    endif
     key ..= '_' .. a[0]
   endfor
   return key
@@ -270,6 +275,9 @@ def ColorRgb(color: string): string
   return color[0] == '#' ? color : Ansi2Gui(str2nr(color))
 enddef
 
+# Key segments cannot collide: color fragments start with f/b and carry the
+# value, attribute fragments are a single letter. split() drops a leading
+# empty item, so a background-only key still yields a valid group name.
 def GroupFor(key: string): string
   var name = 'Phosphor'
   for part in split(key, '_')

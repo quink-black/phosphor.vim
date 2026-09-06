@@ -76,6 +76,13 @@ phosphor#ansi#TypeFor('fx0ac81e')
 assert_equal('41', synIDattr(hlID('PhosphorFx0ac81e'), 'fg'))
 assert_equal('#0ac81e', synIDattr(hlID('PhosphorFx0ac81e'), 'fg', 'gui'))
 
+# Attribute-only styles get a default-color segment so keys and highlight
+# group names stay well formed.
+var res6 = phosphor#ansi#ParseLines([ESC .. '[3mit' .. ESC .. '[0m'])
+assert_equal(['fd_i'], res6.runs->keys())
+phosphor#ansi#TypeFor('fd_i')
+assert_equal('1', synIDattr(hlID('PhosphorFdI'), 'italic'))
+
 if v:errors->empty()
   writefile(['PASS smoke'], '/dev/stderr')
 else
