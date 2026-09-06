@@ -1,0 +1,126 @@
+vim9script
+
+# Preview window management and render orchestration for phosphor.vim.
+
+import autoload './phosphor/ansi.vim' as ansi
+import autoload './phosphor/glow.vim' as glow
+
+const PREVIEW_NAME = 'PhosphorPreview'
+const SRC_VAR = 'phosphor_srcbuf'
+
+# srcbuf -> pending debounce timer id.
+var timers: dict<number> = {}
+
+# The preview window for a source buffer, in any tab page. win_id2win() is
+# current-tabpage only, so scan getwininfo() and match the window variable.
+def FindPreview(srcbuf: number): dict<any>
+  for w in getwininfo()
+    if w.variables->has_key(SRC_VAR) && w.variables[SRC_VAR] == srcbuf
+      return w
+    endif
+  endfor
+  return {}
+enddef
+
+export def Open()
+  if &filetype !=# 'markdown'
+    echo 'phosphor: not a markdown buffer'
+    return
+  endif
+  if !glow.Available()
+    echo 'phosphor: glow not found on PATH'
+    return
+  endif
+  var srcbuf = bufnr()
+  if !FindPreview(srcbuf)->empty()
+    return
+  endif
+  var curwin = win_getid()
+  rightbelow vnew
+  setlocal buftype=nofile bufhidden=wipe noswapfile nomodifiable
+  setlocal nonumber norelativenumber signcolumn=no
+  # Wipe, not hide: the scratch buffer must vanish with its window, or the
+  # next open hits E95 renaming a fresh buffer.
+  silent execute 'file ' .. PREVIEW_NAME
+  var pwin = win_getid()
+  setwinvar(pwin, SRC_VAR, srcbuf)
+  win_gotoid(curwin)
+  Render(srcbuf)
+enddef
+
+def CancelTimer(srcbuf: number)
+  if timers->has_key(srcbuf)
+    timer_stop(timers[srcbuf])
+    timers->remove(srcbuf)
+  endif
+enddef
+
+export def Close()
+  var srcbuf = bufnr()
+  CancelTimer(srcbuf)
+  var win = FindPreview(srcbuf)
+  if win->empty()
+    return
+  endif
+  win_execute(win.winid, 'close')
+enddef
+
+export def Toggle()
+  if FindPreview(bufnr())->empty()
+    Open()
+  else
+    Close()
+  endif
+enddef
+
+export def Update()
+  var srcbuf = bufnr()
+  if FindPreview(srcbuf)->empty()
+    return
+  endif
+  CancelTimer(srcbuf)
+  timers[srcbuf] = timer_start(get(g:, 'phosphor_debounce_ms', 300),
+      \ (_) => Render(srcbuf))
+enddef
+
+export def Render(srcbuf: number)
+  CancelTimer(srcbuf)
+  var win = FindPreview(srcbuf)
+  if win->empty()
+    return
+  endif
+  if !bufexists(srcbuf)
+    win_execute(win.winid, 'close')
+    return
+  endif
+  if !bufloaded(win.bufnr)
+    return
+  endif
+  # textoff covers number/sign/fold columns, so this is the text width.
+  var width = max([20,
+      \ win.width - win.textoff - get(g:, 'phosphor_width_slack', 8)])
+  var dir = fnamemodify(bufname(srcbuf), ':p:h')
+  var out = glow.Render(getbufline(srcbuf, 1, '$'), width, dir)
+  if out->empty()
+    return
+  endif
+  Apply(win.bufnr, ansi.ParseLines(out))
+  # Keep the reading position stable across refreshes and the view pinned to
+  # the left edge.
+  win_execute(win.winid, 'noautocmd silent! normal! ' .. win.topline .. 'zt0')
+enddef
+
+def Apply(pbuf: number, res: dict<any>)
+  var lines = res.lines->empty() ? [''] : res.lines
+  var last = getbufinfo(pbuf)[0].linecount
+  setbufvar(pbuf, '&modifiable', 1)
+  prop_clear(1, last, {bufnr: pbuf})
+  # deletebufline leaves exactly one empty line; setbufline replaces it and
+  # appends the rest, so no leading blank line remains.
+  deletebufline(pbuf, 1, last)
+  setbufline(pbuf, 1, lines)
+  setbufvar(pbuf, '&modifiable', 0)
+  for key in res.runs->keys()
+    prop_add_list({type: ansi.TypeFor(key), bufnr: pbuf}, res.runs[key])
+  endfor
+enddef
