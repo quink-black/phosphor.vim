@@ -71,6 +71,8 @@ def ApplyParams(style: dict<any>, params: string)
       AddAttr(style, 'italic')
     elseif c == 4
       AddAttr(style, 'underline')
+    elseif c == 7
+      AddAttr(style, 'inverse')
     elseif c == 9
       AddAttr(style, 'strikethrough')
     elseif c == 22
@@ -79,6 +81,8 @@ def ApplyParams(style: dict<any>, params: string)
       RemoveAttr(style, 'italic')
     elseif c == 24
       RemoveAttr(style, 'underline')
+    elseif c == 27
+      RemoveAttr(style, 'inverse')
     elseif c == 29
       RemoveAttr(style, 'strikethrough')
     elseif c >= 30 && c <= 37
@@ -128,6 +132,12 @@ def ColorFrag(prefix: string, color: string): string
   return prefix .. (color[0] == '#' ? 'x' .. color[1 : ] : color)
 enddef
 
+# One letter per attribute for the style key; inverse gets 'v' because
+# italic already took 'i'.
+def AttrKey(attr: string): string
+  return attr ==# 'inverse' ? 'v' : attr[0]
+enddef
+
 def StyleKey(style: dict<any>): string
   var key = ColorFrag('f', style.fg)
   var bgfrag = ColorFrag('b', style.bg)
@@ -140,7 +150,7 @@ def StyleKey(style: dict<any>): string
       # segment so the key and group name stay well-formed.
       key = 'fd'
     endif
-    key ..= '_' .. a[0]
+    key ..= '_' .. AttrKey(a)
   endfor
   return key
 enddef
@@ -159,11 +169,13 @@ enddef
 
 # Collapse the padding escape pairs glow's dark style wraps around every
 # padding space, and drop zero-width empty pairs. Keeps the spaces themselves,
-# so padding alignment is preserved. The patterns are line-local.
+# so padding alignment is preserved. The reset side of a pair is `\e[0m` from
+# upstream glow and the bare `\e[m` from the fork, hence [0]* in the pattern.
+# The patterns are line-local.
 def Normalize(line: string): string
   return line
-    ->substitute('\e\[[0-9;]*m \e\[0m', ' ', 'g')
-    ->substitute('\e\[[0-9;]*m\e\[0m', '', 'g')
+    ->substitute('\e\[[0-9;]*m \e\[[0]*m', ' ', 'g')
+    ->substitute('\e\[[0-9;]*m\e\[[0]*m', '', 'g')
 enddef
 
 # Normalize() applied to a whole rendered document. The patterns are

@@ -91,6 +91,19 @@ phosphor#ansi#TypeFor('fx0ac81e')
 assert_equal('41', synIDattr(hlID('PhosphorFx0ac81e'), 'fg'))
 assert_equal('#0ac81e', synIDattr(hlID('PhosphorFx0ac81e'), 'fg', 'gui'))
 
+# The fork emits bare ESC[m resets; they normalize like ESC[0m and parse as
+# reset.
+var forkpad = ESC .. '[38;5;252m ' .. ESC .. '[m'
+    .. ESC .. '[38;5;252m' .. ESC .. '[mX'
+assert_equal(' X', phosphor#ansi#Strip(forkpad))
+
+# Reverse video: attr 'inverse' in the highlight, key letter v, distinct
+# from italic.
+var resrev = phosphor#ansi#ParseLines([ESC .. '[7;38;5;1mrev' .. ESC .. '[m'])
+assert_equal([[1, 1, 1, 4]], resrev.runs['f1_v'])
+phosphor#ansi#TypeFor('f1_v')
+assert_equal('1', synIDattr(hlID('PhosphorF1V'), 'inverse'))
+
 # Attribute-only styles get a default-color segment so keys and highlight
 # group names stay well formed.
 var res6 = phosphor#ansi#ParseLines([ESC .. '[3mit' .. ESC .. '[0m'])
