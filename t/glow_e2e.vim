@@ -42,15 +42,54 @@ endfor
 assert_true(nprops > 0, 'preview should carry phosphor_* text properties')
 assert_equal(0, v:shell_error, 'glow should exit cleanly')
 
-# Close tears the window down.
-phosphor#Close()
-var still = false
+# A second markdown buffer gets its own preview: the buffer name carries the
+# source buffer number, so the second :file cannot hit E95 and abort Open()
+# with an orphan window.
+enew!
+setfiletype markdown
+call setline(1, ['# Second document'])
+var srcbuf2 = bufnr()
+phosphor#Open()
+var win2: dict<any> = {}
 for w in getwininfo()
-  if get(w.variables, 'phosphor_srcbuf', -1) == srcbuf
-    still = true
+  if get(w.variables, 'phosphor_srcbuf', -1) == srcbuf2
+    win2 = w
   endif
 endfor
-assert_false(still, 'preview window should be gone after close')
+assert_false(win2->empty(), 'second source buffer gets its own preview')
+assert_match('^PhosphorPreview \d\+$', bufname(win2.bufnr),
+    \ 'preview buffer is named after its source buffer')
+var win1 = false
+for w in getwininfo()
+  if get(w.variables, 'phosphor_srcbuf', -1) == srcbuf
+    win1 = true
+  endif
+endfor
+assert_true(win1, 'first preview still open alongside the second')
+
+# Close only tears down the current buffer's preview.
+phosphor#Close()
+var win2gone = true
+var win1kept = false
+for w in getwininfo()
+  if get(w.variables, 'phosphor_srcbuf', -1) == srcbuf2
+    win2gone = false
+  elseif get(w.variables, 'phosphor_srcbuf', -1) == srcbuf
+    win1kept = true
+  endif
+endfor
+assert_true(win2gone, 'second preview closed')
+assert_true(win1kept, 'first preview survives the second close')
+
+execute 'buffer! ' .. srcbuf
+phosphor#Close()
+var win1gone = true
+for w in getwininfo()
+  if get(w.variables, 'phosphor_srcbuf', -1) == srcbuf
+    win1gone = false
+  endif
+endfor
+assert_true(win1gone, 'first preview closes from its own buffer')
 
 if v:errors->empty()
   writefile(['PASS glow_e2e'], '/dev/stderr')

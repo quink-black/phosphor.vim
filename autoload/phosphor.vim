@@ -40,8 +40,11 @@ export def Open()
   setlocal buftype=nofile bufhidden=wipe noswapfile nomodifiable
   setlocal nonumber norelativenumber signcolumn=no
   # Wipe, not hide: the scratch buffer must vanish with its window, or the
-  # next open hits E95 renaming a fresh buffer.
-  silent execute 'file ' .. PREVIEW_NAME
+  # next open hits E95 renaming a fresh buffer. The name carries the source
+  # buffer number because previews for several markdown buffers live at the
+  # same time; a shared name would make the second :file fail with E95 and
+  # abort Open() with an orphan window FindPreview() cannot see.
+  silent execute 'file ' .. fnameescape(PREVIEW_NAME .. ' ' .. srcbuf)
   var pwin = win_getid()
   setwinvar(pwin, SRC_VAR, srcbuf)
   win_gotoid(curwin)
