@@ -71,7 +71,12 @@ vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/smoke.vim \
     -c 'if empty(v:errors) | qa! | else | cquit | endif'
 vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/glow_e2e.vim \
     -c 'if empty(v:errors) | qa! | else | cquit | endif'
+vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/images.vim \
+    -c 'if empty(v:errors) | qa! | else | cquit | endif'
 ```
+
+`t/images.vim` stubs glow and chafa and narrows `$PATH` to the stubs, so it
+passes with or without a fork build installed.
 
 ## License
 
