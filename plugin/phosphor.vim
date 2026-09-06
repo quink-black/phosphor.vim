@@ -26,7 +26,10 @@ augroup phosphor
   autocmd!
   autocmd TextChanged,TextChangedI *.md,*.markdown phosphor#Update()
   if g:phosphor_mappings
-    autocmd FileType markdown nnoremap <buffer> <F5> <Cmd>phosphor#Toggle()<CR>
-    autocmd FileType markdown nnoremap <buffer> <F6> <Cmd>phosphor#ToggleImages()<CR>
+    # <ScriptCmd>, not <Cmd>: the <Cmd> body runs as a plain command line
+    # where a bare phosphor#Toggle() is E492, while <ScriptCmd> executes in
+    # this Vim9 script's context.
+    autocmd FileType markdown nnoremap <buffer> <F5> <ScriptCmd>phosphor#Toggle()<CR>
+    autocmd FileType markdown nnoremap <buffer> <F6> <ScriptCmd>phosphor#ToggleImages()<CR>
   endif
 augroup END

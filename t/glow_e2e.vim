@@ -113,6 +113,26 @@ for w in getwininfo()
 endfor
 assert_true(win1gone, 'first preview closes from its own buffer')
 
+# The F5 mapping must actually work when pressed: <ScriptCmd> runs the body
+# in this plugin's Vim9 context; a plain <Cmd> body would hit E492.
+setfiletype markdown
+feedkeys("\<F5>", 'mx')
+var f5win = false
+for w in getwininfo()
+  if get(w.variables, 'phosphor_srcbuf', -1) == bufnr()
+    f5win = true
+  endif
+endfor
+assert_true(f5win, 'F5 opens the preview')
+feedkeys("\<F5>", 'mx')
+var f5gone = true
+for w in getwininfo()
+  if get(w.variables, 'phosphor_srcbuf', -1) == bufnr()
+    f5gone = false
+  endif
+endfor
+assert_true(f5gone, 'F5 closes the preview')
+
 if v:errors->empty()
   Report(['PASS glow_e2e'])
 else
