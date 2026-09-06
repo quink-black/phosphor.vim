@@ -76,7 +76,21 @@ export def Toggle()
   endif
 enddef
 
-# Flip image rendering and refresh the open preview synchronously; the echo
+# Source buffers with an open preview, in any tab page, without duplicates.
+# The image flag is global, so a toggle has to refresh every preview rather
+# than the one belonging to bufnr(): that buffer is the preview itself when
+# :PhosphorImages is run from the preview window.
+def PreviewSources(): list<number>
+  var srcs: list<number> = []
+  for w in getwininfo()
+    if w.variables->has_key(SRC_VAR) && srcs->index(w.variables[SRC_VAR]) < 0
+      srcs->add(w.variables[SRC_VAR])
+    endif
+  endfor
+  return srcs
+enddef
+
+# Flip image rendering and refresh the open previews synchronously; the echo
 # comes first because a chafa render can take seconds on image-heavy
 # documents.
 export def ToggleImages(): bool
@@ -87,10 +101,9 @@ export def ToggleImages(): bool
   endif
   var on = glow.ToggleImages()
   echo 'phosphor: image preview ' .. (on ? 'on' : 'off')
-  var srcbuf = bufnr()
-  if bufexists(srcbuf) && !FindPreview(srcbuf)->empty()
+  for srcbuf in PreviewSources()
     Render(srcbuf)
-  endif
+  endfor
   return on
 enddef
 
