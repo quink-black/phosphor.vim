@@ -166,11 +166,11 @@ def Normalize(line: string): string
     ->substitute('\e\[[0-9;]*m\e\[0m', '', 'g')
 enddef
 
-# Normalize() applied to a whole rendered document.
+# Normalize() applied to a whole rendered document. The patterns are
+# line-local, so mapping Normalize() over the lines is equivalent and keeps
+# one source of truth.
 export def Strip(raw: string): string
-  return raw
-    ->substitute('\e\[[0-9;]*m \e\[0m', ' ', 'g')
-    ->substitute('\e\[[0-9;]*m\e\[0m', '', 'g')
+  return split(raw, "\n", 1)->mapnew((_, l) => Normalize(l))->join("\n")
 enddef
 
 # Normalize and split rendered lines into clean text plus byte-column runs
