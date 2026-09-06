@@ -4,7 +4,65 @@ Markdown preview for Vim, rendered by [glow](https://github.com/charmbracelet/gl
 in a side window. ANSI colors from glow are drawn with text properties, so the
 preview buffer contains plain text: it wraps, yanks and searches cleanly.
 
-No Vim plugin dependencies. Requires Vim 9.0+ with `+textprop`, and the `glow`
-binary on `PATH`.
+No Vim plugin dependencies. Neovim is not supported.
 
-Details to be filled in; see `doc/phosphor.txt` once available.
+## Requirements
+
+- Vim 9.0+ with `+textprop`
+- `glow` on `PATH`
+
+## Install
+
+vim-plug, from a local checkout:
+
+```vim
+Plug '~/work/phosphor.vim'
+```
+
+or any plugin manager / `pack/*/opt` + `packadd`.
+
+## Usage
+
+Open a markdown file and press `<F5>`, or run `:PhosphorToggle`. The preview
+opens to the right and re-renders 300 ms after you stop typing. Unsaved edits
+preview live; the file on disk is never touched. One preview per source
+buffer, in whichever tab you opened it.
+
+Commands: `:PhosphorToggle`, `:PhosphorOpen`, `:PhosphorClose`.
+
+## Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `g:phosphor_glow` | `glow` | glow binary |
+| `g:phosphor_style` | `dark` | glow style (`-s`) |
+| `g:phosphor_term` | `xterm-256color` | TERM given to glow |
+| `g:phosphor_debounce_ms` | `300` | re-render debounce |
+| `g:phosphor_width_slack` | `8` | columns subtracted from window width for `-w` |
+| `g:phosphor_mappings` | `v:true` | install the `<F5>` markdown buffer mapping |
+
+## How it works
+
+glow renders to stdout with `TERM` pinned and `CLICOLOR_FORCE=1`; the output
+is extremely escape-dense (every padding space wrapped), so it is normalized
+first. The remaining SGR sequences are parsed, stripped from the text, and
+each styled run becomes a text property pointing at a lazily defined highlight
+group. Escape bytes never enter the preview buffer, which is why `wrap` and
+yank behave normally.
+
+## Tests
+
+```sh
+cd phosphor.vim
+vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/smoke.vim \
+    -c 'if empty(v:errors) | qa! | else | cquit | endif'
+vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/glow_e2e.vim \
+    -c 'if empty(v:errors) | qa! | else | cquit | endif'
+```
+
+## License
+
+MIT for the plugin itself (see LICENSE). The ANSI escape handling reuses the
+design of AnsiEsc.vim by Charles E. Campbell (VIM LICENSE, vim.org script
+#302), rewritten from scratch in Vim9 script; the original copyright notice
+and license text are preserved in LICENSE-AnsiEsc.

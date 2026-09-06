@@ -1,0 +1,102 @@
+*phosphor.txt*  Markdown preview with glow, colored with text properties
+
+===============================================================================
+CONTENTS                                                        *phosphor*
+
+    1. Introduction ................ |phosphor-intro|
+    2. Requirements ................ |phosphor-requirements|
+    3. Usage ....................... |phosphor-usage|
+    4. Options ..................... |phosphor-options|
+    5. How it works ................ |phosphor-internals|
+    6. License ..................... |phosphor-license|
+
+===============================================================================
+1. Introduction                                                 *phosphor-intro*
+
+phosphor.vim renders the current markdown buffer with the external `glow`
+program into a read-only scratch window next to it. The preview updates as you
+type, debounced, and the source file is never written: buffer text goes to
+glow on stdin.
+
+Unlike plugins that conceal ANSI escape bytes in the buffer, phosphor strips
+the escapes entirely and applies colors with text properties. The preview
+buffer holds plain text: it wraps, yanks and searches cleanly.
+
+===============================================================================
+2. Requirements                                          *phosphor-requirements*
+
+- Vim 9.0 or later, compiled with +textprop
+- `glow` on $PATH (https://github.com/charmbracelet/glow)
+
+Neovim is not supported (Vim9 script and text properties).
+
+===============================================================================
+3. Usage                                                        *phosphor-usage*
+
+                                                                *:PhosphorToggle*
+:PhosphorToggle         Open the preview for the current markdown buffer, or
+                        close it if already open. Mapped to <F5> in markdown
+                        buffers by default.
+
+                                                                *:PhosphorOpen*
+:PhosphorOpen           Open the preview.
+
+                                                                *:PhosphorClose*
+:PhosphorClose          Close the preview.
+
+While the preview is open, edits in the source buffer re-render it after
+'g:phosphor_debounce_ms' of quiet. One preview window exists per source
+buffer, in whichever tab page you opened it.
+
+To disable the default <F5> mapping: >vim
+    let g:phosphor_mappings = v:false
+<
+===============================================================================
+4. Options                                                    *phosphor-options*
+
+g:phosphor_glow                 Glow binary. Default: "glow".
+
+g:phosphor_style                Glow style (-s). Default: "dark".
+
+g:phosphor_term                 TERM given to glow. Pinned to
+                                "xterm-256color" by default: a truecolor TERM
+                                buys nothing here and only produces longer
+                                escape sequences.
+
+g:phosphor_debounce_ms          Debounce for re-rendering after edits, in
+                                milliseconds. Default: 300.
+
+g:phosphor_width_slack          Columns subtracted from the preview window
+                                width when computing glow's -w. Glow's dark
+                                style renders a few columns wider than -w
+                                (document margin, inline code padding); the
+                                slack keeps rendered lines inside the window.
+                                Default: 8.
+
+g:phosphor_mappings             Install the default <F5> buffer mapping in
+                                markdown buffers. Default: v:true.
+
+===============================================================================
+5. How it works                                            *phosphor-internals*
+
+1. The source buffer lines are piped to `glow -s <style> -w <width> -` on
+   stdin, in the document's directory so relative image paths resolve.
+2. The escape-dense output is normalized: padding pairs and empty pairs are
+   collapsed (glow wraps every padding space in its own escapes).
+3. The remaining SGR sequences are parsed; the escape bytes are removed from
+   the text and each styled run becomes a text property whose type points at
+   a lazily defined highlight group (one per distinct fg/bg/attr combination).
+4. Colors are applied for both cterm and gui; on terminals with fewer than
+   256 colors they degrade to the nearest basic palette entry.
+
+===============================================================================
+6. License                                                    *phosphor-license*
+
+phosphor.vim itself: MIT, Copyright (c) 2026 quink. See LICENSE.
+
+The ANSI escape handling in autoload/phosphor/ansi.vim reuses the design of
+AnsiEsc.vim by Charles E. Campbell (2004-2014, vim.org script #302, VIM
+LICENSE), rewritten from scratch; no AnsiEsc code is included. See
+LICENSE-AnsiEsc for the preserved copyright notice and license text.
+
+ vim:tw=78:ts=8:ft=help:norl:
