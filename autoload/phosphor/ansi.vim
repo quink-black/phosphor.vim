@@ -144,12 +144,12 @@ def StyleKey(style: dict<any>): string
   if bgfrag != ''
     key ..= '_' .. bgfrag
   endif
+  if key == '' && !style.attrs->empty()
+    # Attribute-only style with default colors still needs a color segment
+    # so the key and group name stay well-formed.
+    key = 'fd'
+  endif
   for a in sort(copy(style.attrs))
-    if key == ''
-      # Attribute-only style with default colors still needs a color
-      # segment so the key and group name stay well-formed.
-      key = 'fd'
-    endif
     key ..= '_' .. AttrKey(a)
   endfor
   return key
