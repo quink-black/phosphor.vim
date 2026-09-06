@@ -19,7 +19,9 @@ def StripNonSgr(text: string): string
     ->substitute(OSC_PAT, '', 'g')
 enddef
 
-# Basic 16-color palette, xterm values.
+# Basic 16-color palette, xterm defaults. Blue 4 is xterm's documented
+# #0000ee outlier rather than the #cd.. ramp the other colors follow, and
+# bright blue is #5c5cff; the table is not a uniform ramp.
 const BASIC_RGB = [
   [0, 0, 0], [205, 0, 0], [0, 205, 0], [205, 205, 0],
   [0, 0, 238], [205, 0, 205], [0, 205, 205], [229, 229, 229],
@@ -231,8 +233,13 @@ def Rgb2Cterm(rgb: string): number
   if r == g && g == b
     if r < 8
       return 16
-    elseif r > 238
+    endif
+    # Grays past the ramp top (238, index 255) go to whichever of 238 and
+    # white (231) is nearer.
+    if r >= 247
       return 231
+    elseif r > 238
+      return 255
     endif
     return 232 + float2nr(round((r - 8.0) / 10.0))
   endif

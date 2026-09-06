@@ -90,6 +90,14 @@ var res5 = phosphor#ansi#ParseLines(
 assert_equal(['gone'], res5.lines)
 assert_equal(['fd_b'], res5.runs->keys(), 'truncated truecolor adds no styling')
 
+# Near-white grays pick the nearer of the gray ramp top (238) and white.
+phosphor#ansi#ParseLines([ESC .. '[38;2;240;240;240mgray' .. ESC .. '[0m'])
+phosphor#ansi#TypeFor('fxf0f0f0')
+assert_equal('255', synIDattr(hlID('PhosphorFxf0f0f0'), 'fg'))
+phosphor#ansi#ParseLines([ESC .. '[38;2;250;250;250mgray' .. ESC .. '[0m'])
+phosphor#ansi#TypeFor('fxfafafa')
+assert_equal('231', synIDattr(hlID('PhosphorFxfafafa'), 'fg'))
+
 if v:errors->empty()
   writefile(['PASS smoke'], '/dev/stderr')
 else
