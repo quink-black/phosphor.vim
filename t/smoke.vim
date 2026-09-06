@@ -83,6 +83,13 @@ assert_equal(['fd_i'], res6.runs->keys())
 phosphor#ansi#TypeFor('fd_i')
 assert_equal('1', synIDattr(hlID('PhosphorFdI'), 'italic'))
 
+# Truncated extended-color sequences consume the rest; their components are
+# not re-parsed as standalone SGR codes (22 would clear bold, 4 underline).
+var res5 = phosphor#ansi#ParseLines(
+    [ESC .. '[1m' .. ESC .. '[38;2;22;4mgone' .. ESC .. '[0m'])
+assert_equal(['gone'], res5.lines)
+assert_equal(['fd_b'], res5.runs->keys(), 'truncated truecolor adds no styling')
+
 if v:errors->empty()
   writefile(['PASS smoke'], '/dev/stderr')
 else

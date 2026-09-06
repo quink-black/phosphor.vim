@@ -110,8 +110,9 @@ def ApplyParams(style: dict<any>, params: string)
         endif
         i += 4
       else
-        # Truncated 38/48 sequence: skip the mode parameter and move on.
-        i += 1
+        # Truncated 38/48 sequence: the remaining parameters belong to the
+        # missing color components, not to standalone SGR codes; drop them.
+        i = len(codes)
       endif
     endif
     i += 1
