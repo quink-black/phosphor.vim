@@ -23,19 +23,37 @@ or any plugin manager / `pack/*/opt` + `packadd`.
 
 ## Usage
 
-Open a markdown file and press `<F5>`, or run `:PhosphorToggle`. The preview
-opens to the right and re-renders 300 ms after you stop typing. Unsaved edits
-preview live; the file on disk is never touched. One preview per source
-buffer, in whichever tab you opened it.
+Run `:PhosphorToggle` in a markdown buffer. The preview opens to the right and
+re-renders 300 ms after you stop typing. Unsaved edits preview live; the file
+on disk is never touched. One preview per source buffer, in whichever tab you
+opened it.
 
 Commands: `:PhosphorToggle`, `:PhosphorOpen`, `:PhosphorClose`,
 `:PhosphorImages`.
 
+## Key bindings
+
+The plugin ships no mappings — binding keys is the vimrc's job. For the
+conventional behavior:
+
+```vim
+augroup phosphor_keys
+  autocmd!
+  autocmd FileType markdown nnoremap <buffer> <F5>
+        \ <Cmd>call phosphor#Toggle()<CR>
+  autocmd FileType markdown nnoremap <buffer> <F6>
+        \ <Cmd>call phosphor#ToggleImages()<CR>
+augroup END
+```
+
+Use `<Cmd>call`, not a bare call: the `<Cmd>` body runs as a plain command
+line, where a bare `phosphor#Toggle()` is E492.
+
 ## Images
 
-`<F6>` / `:PhosphorImages` toggles image rendering (off by default — every
-image runs one chafa process, which stalls the preview). It needs a glow build
-with image support (the `--image-max-rows` / `--image-preview` flags, e.g. the
+`:PhosphorImages` toggles image rendering (off by default — every image runs
+one chafa process, which stalls the preview). It needs a glow build with image
+support (the `--image-max-rows` / `--image-preview` flags, e.g. the
 [glow fork](https://github.com/quink-black/glow) on branch `feat/image-preview`)
 plus [chafa](https://hpjansson.org/chafa/) on `PATH`. Point `g:phosphor_glow`
 at the fork binary. Without those flags the toggle says so instead of
@@ -50,7 +68,6 @@ pretending to switch; without chafa, images render as alt text.
 | `g:phosphor_term` | `xterm-256color` | TERM given to glow |
 | `g:phosphor_debounce_ms` | `300` | re-render debounce |
 | `g:phosphor_width_slack` | `8` | columns subtracted from window width for `-w` |
-| `g:phosphor_mappings` | `v:true` | install the `<F5>`/`<F6>` markdown buffer mappings |
 | `g:phosphor_images` | `v:false` | initial image rendering state |
 | `g:phosphor_image_max_rows` | `40` | max terminal rows per rendered image |
 

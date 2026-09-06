@@ -37,8 +37,7 @@ Neovim is not supported (Vim9 script and text properties).
 
                                                                 *:PhosphorToggle*
 :PhosphorToggle         Open the preview for the current markdown buffer, or
-                        close it if already open. Mapped to <F5> in markdown
-                        buffers by default.
+                        close it if already open.
 
                                                                 *:PhosphorOpen*
 :PhosphorOpen           Open the preview.
@@ -47,10 +46,9 @@ Neovim is not supported (Vim9 script and text properties).
 :PhosphorClose          Close the preview.
 
                                                                 *:PhosphorImages*
-:PhosphorImages         Toggle image rendering, mapped to <F6> in markdown
-                        buffers by default. Off by default: every rendered
-                        image runs one chafa process, which stalls the
-                        preview on image-heavy documents. Requires a glow
+:PhosphorImages         Toggle image rendering. Off by default: every
+                        rendered image runs one chafa process, which stalls
+                        the preview on image-heavy documents. Requires a glow
                         build with image support plus chafa on $PATH; with
                         stock glow it reports that instead of switching, and
                         without chafa images render as alt text.
@@ -59,9 +57,19 @@ While the preview is open, edits in the source buffer re-render it after
 'g:phosphor_debounce_ms' of quiet. One preview window exists per source
 buffer, in whichever tab page you opened it.
 
-To disable the default <F5> and <F6> mappings: >vim
-    let g:phosphor_mappings = v:false
+                                                *phosphor-key-bindings*
+The plugin defines no key mappings; binding keys is the vimrc's job. To get
+the conventional <F5>/<F6> behavior, add: >vim
+    augroup phosphor_keys
+      autocmd!
+      autocmd FileType markdown nnoremap <buffer> <F5>
+            \ <Cmd>call phosphor#Toggle()<CR>
+      autocmd FileType markdown nnoremap <buffer> <F6>
+            \ <Cmd>call phosphor#ToggleImages()<CR>
+    augroup END
 <
+Note <Cmd>call, not a bare call: the <Cmd> body runs as a plain command
+line, where a bare phosphor#Toggle() is E492.
 ===============================================================================
 4. Options                                                    *phosphor-options*
 
@@ -83,9 +91,6 @@ g:phosphor_width_slack          Columns subtracted from the preview window
                                 (document margin, inline code padding); the
                                 slack keeps rendered lines inside the window.
                                 Default: 8.
-
-g:phosphor_mappings             Install the default <F5> and <F6> buffer
-                                mappings in markdown buffers. Default: v:true.
 
 g:phosphor_images               Initial image rendering state, flipped at
                                 runtime with :PhosphorImages. Default:

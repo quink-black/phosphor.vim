@@ -113,9 +113,11 @@ for w in getwininfo()
 endfor
 assert_true(win1gone, 'first preview closes from its own buffer')
 
-# The F5 mapping must actually work when pressed: <ScriptCmd> runs the body
-# in this plugin's Vim9 context; a plain <Cmd> body would hit E492.
+# Pressing F5 must actually toggle the preview. The plugin ships no
+# mappings, so the test binds the key the way a vimrc would; <Cmd>call, not
+# a bare call, because the <Cmd> body runs as a plain command line.
 setfiletype markdown
+nnoremap <buffer> <F5> <Cmd>call phosphor#Toggle()<CR>
 feedkeys("\<F5>", 'mx')
 var f5win = false
 for w in getwininfo()
