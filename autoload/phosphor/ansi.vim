@@ -315,10 +315,13 @@ enddef
 # Return the text property type name for a style key, defining the highlight
 # group and property type on first use. Types are global: buffer-local types
 # would be destroyed together with the wipable preview buffer, and defining a
-# type twice is an error.
+# type twice is an error. The cache is keyed per terminal palette because a
+# group defined under one t_Co keeps stale cterm colors after it changes;
+# OptionSet does not fire for t_* options, so redefinition has to be lazy.
 export def TypeFor(key: string): string
-  if type_cache->has_key(key)
-    return type_cache[key]
+  var cachekey = key .. '@' .. str2nr(&t_Co)
+  if type_cache->has_key(cachekey)
+    return type_cache[cachekey]
   endif
   var tname = 'phosphor_' .. key
   var gname = GroupFor(key)
@@ -326,6 +329,6 @@ export def TypeFor(key: string): string
   if prop_type_get(tname)->empty()
     prop_type_add(tname, {highlight: gname})
   endif
-  type_cache[key] = tname
+  type_cache[cachekey] = tname
   return tname
 enddef

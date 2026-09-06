@@ -6,6 +6,7 @@ vim9script
 #       -c 'if empty(v:errors) | qa! | else | cquit | endif'
 
 test_override('autoload', 1)
+runtime plugin/phosphor.vim
 set t_Co=256
 
 var ESC = "\e"
@@ -47,8 +48,12 @@ assert_equal(2, prop_list(1)->len())
 assert_match('^phosphor_', prop_list(1)[0].type)
 bwipe!
 
-# Degrade path: on an 8-color terminal a 256-color fg maps to 0-7.
+# Degrade path: on an 8-color terminal a 256-color fg maps to 0-7, and the
+# OptionSet hook makes already-cached groups redefine on next use.
 set t_Co=8
+phosphor#ansi#TypeFor('f252')
+assert_true(str2nr(synIDattr(hlID('PhosphorF252'), 'fg')) < 8,
+    \ 't_Co change redefines cached groups')
 var res8 = phosphor#ansi#ParseLines([ESC .. '[38;5;200mbright' .. ESC .. '[0m'])
 phosphor#ansi#TypeFor('f200')
 assert_true(hlID('PhosphorF200') > 0)
