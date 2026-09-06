@@ -38,8 +38,8 @@ image runs one chafa process, which stalls the preview). It needs a glow build
 with image support (the `--image-max-rows` / `--image-preview` flags, e.g. the
 [glow fork](https://github.com/quink-black/glow) on branch `feat/image-preview`)
 plus [chafa](https://hpjansson.org/chafa/) on `PATH`. Point `g:phosphor_glow`
-at the fork binary. Without those flags the toggle does nothing; without
-chafa, images render as alt text.
+at the fork binary. Without those flags the toggle says so instead of
+pretending to switch; without chafa, images render as alt text.
 
 ## Options
 

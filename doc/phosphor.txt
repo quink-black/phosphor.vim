@@ -52,8 +52,8 @@ Neovim is not supported (Vim9 script and text properties).
                         image runs one chafa process, which stalls the
                         preview on image-heavy documents. Requires a glow
                         build with image support plus chafa on $PATH; with
-                        stock glow the toggle has no effect, and without
-                        chafa images render as alt text.
+                        stock glow it reports that instead of switching, and
+                        without chafa images render as alt text.
 
 While the preview is open, edits in the source buffer re-render it after
 'g:phosphor_debounce_ms' of quiet. One preview window exists per source

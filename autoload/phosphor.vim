@@ -80,6 +80,11 @@ enddef
 # comes first because a chafa render can take seconds on image-heavy
 # documents.
 export def ToggleImages(): bool
+  if glow.ImageMode() ==# 'none'
+    echo 'phosphor: ' .. get(g:, 'phosphor_glow', 'glow')
+        .. ' has no image support; point g:phosphor_glow at a build with it'
+    return glow.ImagesOn()
+  endif
   var on = glow.ToggleImages()
   echo 'phosphor: image preview ' .. (on ? 'on' : 'off')
   var srcbuf = bufnr()
