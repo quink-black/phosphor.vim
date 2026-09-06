@@ -15,10 +15,10 @@ No Vim plugin dependencies. Neovim is not supported.
 
 ## Install
 
-vim-plug, from a local checkout:
+vim-plug:
 
 ```vim
-Plug '~/work/phosphor.vim'
+Plug 'quink-black/phosphor.vim'
 ```
 
 or any plugin manager / `pack/*/opt` + `packadd`.
