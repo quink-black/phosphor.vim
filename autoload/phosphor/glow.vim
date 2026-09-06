@@ -56,14 +56,19 @@ enddef
 
 def ImageFlagArgs(): list<string>
   var mode = ImageMode()
-  if mode ==# 'art' && images_on
-    # Cap the art height: a tall image would push the rest of the document
-    # out of the preview window.
-    return ['--image-max-rows', string(get(g:, 'phosphor_image_max_rows', 40))]
-  elseif mode !=# 'none'
+  if mode ==# 'none'
+    return []
+  endif
+  if !images_on || mode ==# 'off'
+    # 'off' has no chafa, so enabling preview would only add a failing chafa
+    # run per image; the flag also stops token injection when preview is off.
     return ['--image-preview=false']
   endif
-  return []
+  # Explicit rather than left to the fork's default: GLOW_IMAGE_PREVIEW and
+  # glow's config file both outrank that default. Cap the art height too: a
+  # tall image would push the rest of the document out of the preview window.
+  return ['--image-preview', '--image-max-rows',
+      \ string(get(g:, 'phosphor_image_max_rows', 40))]
 enddef
 
 export def Args(width: number): list<string>

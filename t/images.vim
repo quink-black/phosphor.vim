@@ -63,8 +63,8 @@ assert_equal(['-s', 'dark', '-w', '80', '--image-preview=false', '-'],
     \ phosphor#glow#Args(80))
 g:phosphor_image_max_rows = 25
 assert_equal(true, phosphor#glow#ToggleImages())
-assert_equal(['-s', 'dark', '-w', '80', '--image-max-rows', '25', '-'],
-    \ phosphor#glow#Args(80))
+assert_equal(['-s', 'dark', '-w', '80', '--image-preview', '--image-max-rows',
+    \ '25', '-'], phosphor#glow#Args(80))
 
 # Mode 'off': fork flags but no chafa reachable on PATH (this machine has a
 # real /usr/bin/chafa, so PATH is the stub dir alone); token injection stays
