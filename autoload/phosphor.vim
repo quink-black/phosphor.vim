@@ -76,6 +76,19 @@ export def Toggle()
   endif
 enddef
 
+# Flip image rendering and refresh the open preview synchronously; the echo
+# comes first because a chafa render can take seconds on image-heavy
+# documents.
+export def ToggleImages(): bool
+  var on = glow.ToggleImages()
+  echo 'phosphor: image preview ' .. (on ? 'on' : 'off')
+  var srcbuf = bufnr()
+  if bufexists(srcbuf) && !FindPreview(srcbuf)->empty()
+    Render(srcbuf)
+  endif
+  return on
+enddef
+
 export def Update()
   var srcbuf = bufnr()
   if FindPreview(srcbuf)->empty()

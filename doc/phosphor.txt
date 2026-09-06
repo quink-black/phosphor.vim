@@ -46,11 +46,20 @@ Neovim is not supported (Vim9 script and text properties).
                                                                 *:PhosphorClose*
 :PhosphorClose          Close the preview.
 
+                                                                *:PhosphorImages*
+:PhosphorImages         Toggle image rendering, mapped to <F6> in markdown
+                        buffers by default. Off by default: every rendered
+                        image runs one chafa process, which stalls the
+                        preview on image-heavy documents. Requires a glow
+                        build with image support plus chafa on $PATH; with
+                        stock glow the toggle has no effect, and without
+                        chafa images render as alt text.
+
 While the preview is open, edits in the source buffer re-render it after
 'g:phosphor_debounce_ms' of quiet. One preview window exists per source
 buffer, in whichever tab page you opened it.
 
-To disable the default <F5> mapping: >vim
+To disable the default <F5> and <F6> mappings: >vim
     let g:phosphor_mappings = v:false
 <
 ===============================================================================
@@ -75,8 +84,17 @@ g:phosphor_width_slack          Columns subtracted from the preview window
                                 slack keeps rendered lines inside the window.
                                 Default: 8.
 
-g:phosphor_mappings             Install the default <F5> buffer mapping in
-                                markdown buffers. Default: v:true.
+g:phosphor_mappings             Install the default <F5> and <F6> buffer
+                                mappings in markdown buffers. Default: v:true.
+
+g:phosphor_images               Initial image rendering state, flipped at
+                                runtime with :PhosphorImages. Default:
+                                v:false.
+
+g:phosphor_image_max_rows       Maximum terminal rows a rendered image may
+                                occupy; a tall image would otherwise push the
+                                rest of the document out of the preview
+                                window. Default: 40.
 
 ===============================================================================
 5. How it works                                            *phosphor-internals*

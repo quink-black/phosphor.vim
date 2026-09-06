@@ -14,15 +14,19 @@ g:phosphor_term = get(g:, 'phosphor_term', 'xterm-256color')
 g:phosphor_debounce_ms = get(g:, 'phosphor_debounce_ms', 300)
 g:phosphor_width_slack = get(g:, 'phosphor_width_slack', 8)
 g:phosphor_mappings = get(g:, 'phosphor_mappings', true)
+g:phosphor_images = get(g:, 'phosphor_images', false)
+g:phosphor_image_max_rows = get(g:, 'phosphor_image_max_rows', 40)
 
 command! -bar PhosphorToggle phosphor#Toggle()
 command! -bar PhosphorOpen phosphor#Open()
 command! -bar PhosphorClose phosphor#Close()
+command! -bar PhosphorImages phosphor#ToggleImages()
 
 augroup phosphor
   autocmd!
   autocmd TextChanged,TextChangedI *.md,*.markdown phosphor#Update()
   if g:phosphor_mappings
     autocmd FileType markdown nnoremap <buffer> <F5> <Cmd>phosphor#Toggle()<CR>
+    autocmd FileType markdown nnoremap <buffer> <F6> <Cmd>phosphor#ToggleImages()<CR>
   endif
 augroup END

@@ -28,7 +28,18 @@ opens to the right and re-renders 300 ms after you stop typing. Unsaved edits
 preview live; the file on disk is never touched. One preview per source
 buffer, in whichever tab you opened it.
 
-Commands: `:PhosphorToggle`, `:PhosphorOpen`, `:PhosphorClose`.
+Commands: `:PhosphorToggle`, `:PhosphorOpen`, `:PhosphorClose`,
+`:PhosphorImages`.
+
+## Images
+
+`<F6>` / `:PhosphorImages` toggles image rendering (off by default — every
+image runs one chafa process, which stalls the preview). It needs a glow build
+with image support (the `--image-max-rows` / `--image-preview` flags, e.g. the
+[glow fork](https://github.com/quink-black/glow) on branch `feat/image-preview`)
+plus [chafa](https://hpjansson.org/chafa/) on `PATH`. Point `g:phosphor_glow`
+at the fork binary. Without those flags the toggle does nothing; without
+chafa, images render as alt text.
 
 ## Options
 
@@ -39,7 +50,9 @@ Commands: `:PhosphorToggle`, `:PhosphorOpen`, `:PhosphorClose`.
 | `g:phosphor_term` | `xterm-256color` | TERM given to glow |
 | `g:phosphor_debounce_ms` | `300` | re-render debounce |
 | `g:phosphor_width_slack` | `8` | columns subtracted from window width for `-w` |
-| `g:phosphor_mappings` | `v:true` | install the `<F5>` markdown buffer mapping |
+| `g:phosphor_mappings` | `v:true` | install the `<F5>`/`<F6>` markdown buffer mappings |
+| `g:phosphor_images` | `v:false` | initial image rendering state |
+| `g:phosphor_image_max_rows` | `40` | max terminal rows per rendered image |
 
 ## How it works
 
