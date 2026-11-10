@@ -13,6 +13,9 @@ g:phosphor_style = get(g:, 'phosphor_style', 'dark')
 g:phosphor_term = get(g:, 'phosphor_term', 'xterm-256color')
 g:phosphor_debounce_ms = get(g:, 'phosphor_debounce_ms', 300)
 g:phosphor_width_slack = get(g:, 'phosphor_width_slack', 8)
+# 'vertical' (default) opens the preview beside the source; 'horizontal'
+# stacks it below with the full window width, which wide tables need.
+g:phosphor_split = get(g:, 'phosphor_split', 'vertical')
 g:phosphor_images = get(g:, 'phosphor_images', false)
 g:phosphor_image_max_rows = get(g:, 'phosphor_image_max_rows', 40)
 

@@ -14,9 +14,9 @@ CONTENTS                                                        *phosphor*
 1. Introduction                                                 *phosphor-intro*
 
 phosphor.vim renders the current markdown buffer with the external `glow`
-program into a read-only scratch window next to it. The preview updates as you
-type, debounced, and the source file is never written: buffer text goes to
-glow on stdin.
+program into a read-only scratch window beside or below it. The preview
+updates as you type, debounced, and the source file is never written: buffer
+text goes to glow on stdin.
 
 Unlike plugins that conceal ANSI escape bytes in the buffer, phosphor strips
 the escapes entirely and applies colors with text properties. The preview
@@ -91,6 +91,13 @@ g:phosphor_width_slack          Columns subtracted from the preview window
                                 (document margin, inline code padding); the
                                 slack keeps rendered lines inside the window.
                                 Default: 8.
+
+g:phosphor_split                Direction of the preview split. "vertical"
+                                (default) opens it beside the source;
+                                "horizontal" stacks it below with the full
+                                window width, so glow wraps wide tables at
+                                the whole terminal width instead of half.
+                                Any other value behaves like "vertical".
 
 g:phosphor_images               Initial image rendering state, flipped at
                                 runtime with :PhosphorImages. Default:

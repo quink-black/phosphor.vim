@@ -36,7 +36,13 @@ export def Open()
     return
   endif
   var curwin = win_getid()
-  rightbelow vnew
+  # A horizontal split gives glow the full terminal width; the vertical
+  # default squeezes wide tables into half of it.
+  if get(g:, 'phosphor_split', 'vertical') ==# 'horizontal'
+    rightbelow new
+  else
+    rightbelow vnew
+  endif
   setlocal buftype=nofile bufhidden=wipe noswapfile nomodifiable
   setlocal nonumber norelativenumber signcolumn=no
   # Wipe, not hide: the scratch buffer must vanish with its window, or the

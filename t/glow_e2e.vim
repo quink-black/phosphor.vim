@@ -135,6 +135,36 @@ for w in getwininfo()
 endfor
 assert_true(f5gone, 'F5 closes the preview')
 
+# g:phosphor_split picks the direction. A horizontal split spans the whole
+# screen width and stacks the preview, which is what wide tables need; the
+# default keeps the side-by-side split.
+def PreviewWin(): dict<any>
+  for w in getwininfo()
+    if get(w.variables, 'phosphor_srcbuf', -1) == bufnr()
+      return w
+    endif
+  endfor
+  return {}
+enddef
+
+assert_equal('vertical', g:phosphor_split, 'split defaults to vertical')
+
+g:phosphor_split = 'horizontal'
+phosphor#Toggle()
+var hwin = PreviewWin()
+assert_false(hwin->empty(), 'horizontal preview should exist')
+assert_equal(&columns, hwin.width, 'horizontal split uses the full width')
+assert_true(hwin.height < &lines, 'horizontal split stacks the windows')
+phosphor#Toggle()
+
+g:phosphor_split = 'vertical'
+phosphor#Toggle()
+var vwin = PreviewWin()
+assert_false(vwin->empty(), 'vertical preview should exist')
+assert_true(vwin.width < &columns, 'vertical split narrows the windows')
+assert_true(vwin.height > &lines / 2, 'vertical split keeps full height')
+phosphor#Toggle()
+
 if v:errors->empty()
   Report(['PASS glow_e2e'])
 else

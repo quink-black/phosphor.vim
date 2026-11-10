@@ -1,7 +1,7 @@
 # phosphor.vim
 
 Markdown preview for Vim, rendered by [glow](https://github.com/charmbracelet/glow)
-in a side window. ANSI colors from glow are drawn with text properties, so the
+in a split window. ANSI colors from glow are drawn with text properties, so the
 preview buffer contains plain text: it wraps, yanks and searches cleanly.
 
 ![Markdown preview with image rendering](doc/preview.png)
@@ -25,10 +25,11 @@ or any plugin manager / `pack/*/opt` + `packadd`.
 
 ## Usage
 
-Run `:PhosphorToggle` in a markdown buffer. The preview opens to the right and
-re-renders 300 ms after you stop typing. Unsaved edits preview live; the file
-on disk is never touched. One preview per source buffer, in whichever tab you
-opened it.
+Run `:PhosphorToggle` in a markdown buffer. The preview opens to the right by
+default and re-renders 300 ms after you stop typing; set `g:phosphor_split` to
+`horizontal` to stack it below the source with the full window width instead.
+Unsaved edits preview live; the file on disk is never touched. One preview per
+source buffer, in whichever tab you opened it.
 
 Commands: `:PhosphorToggle`, `:PhosphorOpen`, `:PhosphorClose`,
 `:PhosphorImages`.
@@ -70,6 +71,7 @@ pretending to switch; without chafa, images render as alt text.
 | `g:phosphor_term` | `xterm-256color` | TERM given to glow |
 | `g:phosphor_debounce_ms` | `300` | re-render debounce |
 | `g:phosphor_width_slack` | `8` | columns subtracted from window width for `-w` |
+| `g:phosphor_split` | `vertical` | preview split: `vertical` (beside) or `horizontal` (below, full width) |
 | `g:phosphor_images` | `v:false` | initial image rendering state |
 | `g:phosphor_image_max_rows` | `40` | max terminal rows per rendered image |
 
