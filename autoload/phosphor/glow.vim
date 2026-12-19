@@ -6,6 +6,14 @@ vim9script
 var glow_checked = false
 var glow_found = false
 
+# Help text of every probed glow binary, keyed by path: one --help run
+# answers both capability probes.
+var help_texts: dict<string> = {}
+
+# Binaries already reported as lacking --table-max-width, so a re-render does
+# not repeat the message.
+var no_table_max_width: dict<bool> = {}
+
 # Image support state. 'art': the glow fork's image flags and chafa are both
 # present. 'off': the flags exist but chafa does not, so --image-preview=false
 # stops token injection and images render as alt text. 'none': this glow has
@@ -22,8 +30,15 @@ export def Available(): bool
   return glow_found
 enddef
 
+def Help(bin: string): string
+  if !help_texts->has_key(bin)
+    help_texts[bin] = system(shellescape(bin) .. ' --help 2>&1')
+  endif
+  return help_texts[bin]
+enddef
+
 def Probe(bin: string): string
-  var help = system(shellescape(bin) .. ' --help 2>&1')
+  var help = Help(bin)
   if help !~# 'image-max-rows'
     return 'none'
   elseif executable('chafa')
@@ -42,6 +57,11 @@ export def ImageMode(): string
     image_modes[bin] = Probe(bin)
   endif
   return image_modes[bin]
+enddef
+
+# True when the configured glow accepts --table-max-width.
+export def TableMaxWidthSupported(): bool
+  return Help(get(g:, 'phosphor_glow', 'glow')) =~# '--table-max-width'
 enddef
 
 export def ImagesOn(): bool
@@ -73,6 +93,9 @@ enddef
 export def Args(width: number): list<string>
   var args = ['-s', get(g:, 'phosphor_style', 'dark'), '-w', string(width)]
   args->extend(ImageFlagArgs())
+  if get(g:, 'phosphor_table_max_width', false) && TableMaxWidthSupported()
+    args->add('--table-max-width')
+  endif
   args->add('-')
   return args
 enddef
@@ -88,10 +111,16 @@ enddef
 # a target. Every argument goes through shellescape(), so user-set options
 # cannot break out of the command line.
 export def Render(src: list<string>, width: number, dir: string): list<string>
+  var bin = get(g:, 'phosphor_glow', 'glow')
+  if get(g:, 'phosphor_table_max_width', false) && !TableMaxWidthSupported()
+        \ && !no_table_max_width->has_key(bin)
+    no_table_max_width[bin] = true
+    echo 'phosphor: ' .. bin .. ' has no --table-max-width; tables keep the full preview width'
+  endif
   var cmd = 'cd ' .. shellescape(dir) .. ' && '
       .. 'TERM=' .. shellescape(get(g:, 'phosphor_term', 'xterm-256color'))
       .. ' CLICOLOR_FORCE=1 '
-      .. shellescape(get(g:, 'phosphor_glow', 'glow'))
+      .. shellescape(bin)
       .. ' ' .. Args(width)->mapnew((_, a) => shellescape(a))->join(' ')
   var out = systemlist(cmd, src)
   if v:shell_error != 0

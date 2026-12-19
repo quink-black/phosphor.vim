@@ -18,6 +18,7 @@ g:phosphor_width_slack = get(g:, 'phosphor_width_slack', 8)
 g:phosphor_split = get(g:, 'phosphor_split', 'vertical')
 g:phosphor_images = get(g:, 'phosphor_images', false)
 g:phosphor_image_max_rows = get(g:, 'phosphor_image_max_rows', 40)
+g:phosphor_table_max_width = get(g:, 'phosphor_table_max_width', false)
 
 command! -bar PhosphorToggle phosphor#Toggle()
 command! -bar PhosphorOpen phosphor#Open()

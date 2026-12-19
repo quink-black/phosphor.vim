@@ -108,6 +108,14 @@ g:phosphor_image_max_rows       Maximum terminal rows a rendered image may
                                 rest of the document out of the preview
                                 window. Default: 40.
 
+g:phosphor_table_max_width     Pass --table-max-width to glow, so a table whose
+                                natural width fits the preview keeps that
+                                width instead of being expanded to -w; a wider
+                                table still shrinks and wraps. Phosphor passes
+                                the flag only when the configured glow lists it
+                                in --help; otherwise it reports that once and
+                                renders with the full width. Default: v:false.
+
 ===============================================================================
 5. How it works                                            *phosphor-internals*
 

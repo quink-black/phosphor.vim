@@ -62,6 +62,15 @@ plus [chafa](https://hpjansson.org/chafa/) on `PATH`. Point `g:phosphor_glow`
 at the fork binary. Without those flags the toggle says so instead of
 pretending to switch; without chafa, images render as alt text.
 
+## Tables
+
+glow expands every table to the width it is given, so a table with little
+content stretches across the whole preview. With `g:phosphor_table_max_width`
+set, phosphor adds `--table-max-width`, and a table whose natural width fits
+the preview keeps that width; a wider table still shrinks and wraps. Phosphor
+passes the flag only when the configured glow lists it in `--help`; a glow
+without it is reported once and renders with the full width.
+
 ## Options
 
 | Option | Default | Meaning |
@@ -74,6 +83,7 @@ pretending to switch; without chafa, images render as alt text.
 | `g:phosphor_split` | `vertical` | preview split: `vertical` (beside) or `horizontal` (below, full width) |
 | `g:phosphor_images` | `v:false` | initial image rendering state |
 | `g:phosphor_image_max_rows` | `40` | max terminal rows per rendered image |
+| `g:phosphor_table_max_width` | `v:false` | keep a table at its natural width when it fits (`--table-max-width`) |
 
 ## How it works
 
@@ -94,10 +104,12 @@ vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/glow_e2e.vim \
     -c 'if empty(v:errors) | qa! | else | cquit | endif'
 vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/images.vim \
     -c 'if empty(v:errors) | qa! | else | cquit | endif'
+vim -N -u NONE -i NONE --cmd "set rtp^=$PWD" -S t/table_width.vim \
+    -c 'if empty(v:errors) | qa! | else | cquit | endif'
 ```
 
-`t/images.vim` stubs glow and chafa and narrows `$PATH` to the stubs, so it
-passes with or without a fork build installed.
+`t/images.vim` and `t/table_width.vim` stub glow and chafa and narrow `$PATH`
+to the stubs, so they pass with or without a fork build installed.
 
 ## License
 
